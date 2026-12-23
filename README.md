@@ -2,7 +2,9 @@
 
 A voice based care training prototype. A student practises helping **Margaret**, a fictional 82 year old resident with mild memory loss who is reluctant to shower.
 
-🔗 **Live demo:** add your Render link here
+[![Live Demo](https://img.shields.io/badge/🚀_Try_Margaret-Live_Demo-1f6f78?style=for-the-badge)](https://margaret-mikv.onrender.com/)
+
+> ⏳ Free hosting sleeps when unused, so the first load can take about a minute. Use Chrome and allow the mic.
 
 [Features](#features) · [How it works](#how) · [Run locally](#run) · [Try it](#try) · [Limitations](#limits)
 
@@ -71,6 +73,27 @@ python main.py
 <summary><b>🛑 Distressed student</b></summary>
 
 "I can't do this, I want to stop."
+
+</details>
+
+## 🎮 Challenge yourself
+
+Tick these off during one session:
+
+<details>
+<summary><b>Can you win Margaret's trust? 👉 Click for the mission</b></summary>
+
+1. Greet her and say your role.
+2. Offer a choice about when to shower.
+3. Explain how you will keep her warm, safe and covered.
+4. Press **End and get feedback**.
+
+</details>
+
+<details>
+<summary><b>❓ Quick quiz: Margaret says "I already washed". What do you do?</b></summary>
+
+Stay calm, do not argue, acknowledge her feeling and offer a gentle choice.
 
 </details>
 
