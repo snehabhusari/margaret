@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talk with Margaret</title>
+<style>
+  body{font:18px/1.5 Georgia,serif;max-width:640px;margin:auto;padding:20px;background:#eef3f4;color:#173a40}
+  button{font:inherit;padding:12px 18px;margin:4px;border:0;border-radius:8px;background:#1f6f78;color:#fff;cursor:pointer}
+  button:disabled{opacity:.4}
+  #log p{background:#fff;padding:10px 14px;border-radius:8px;white-space:pre-wrap}
+  #log p.student{margin-left:40px;background:#d5e9e6}
+</style>
+</head>
+<body>
+<h1>Talk with Margaret</h1>
+<p>Margaret is a fictional resident. Help her feel ready for a shower. Do not use real names or details. Use Chrome.</p>
+<button id="talk">🎤 Speak</button>
+<button id="end">End and get feedback</button>
+<p id="status" role="status"></p>
+<div id="log"></div>
+<script>
+const $ = id => document.getElementById(id);
+const history = [];
+let trust = 4;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function show(who, text) {
+  const p = document.createElement("p");
+  p.className = who;
+  p.textContent = (who === "student" ? "You: " : "") + text;
+  $("log").append(p);
+  p.scrollIntoView();
+}
+function say(text) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-GB"; u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+async function post(path) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({history, trust})});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.detail);
+  return data;
+}
+function stop() { $("talk").disabled = $("end").disabled = true; }
+
+if (!SR) { $("talk").disabled = true; $("status").textContent = "Voice input needs Chrome or Edge."; }
+
+$("talk").onclick = () => {
+  speechSynthesis.cancel();
+  const rec = new SR();
+  rec.lang = "en-IN";
+  $("talk").disabled = true;
+  $("status").textContent = "Listening...";
+  rec.onerror = e => $("status").textContent = "Mic problem: " + e.error;
+  rec.onend = () => { if ($("status").textContent === "Listening...") { $("status").textContent = "I heard nothing. Try again."; $("talk").disabled = false; } else if ($("status").textContent.startsWith("Mic")) $("talk").disabled = false; };
+  rec.onresult = async e => {
+    const text = e.results[0][0].transcript;
+    history.push({role: "student", text}); show("student", text);
+    $("status").textContent = "Margaret is thinking...";
+    try {
+      const d = await post("/chat");
+      trust = d.trust ?? trust;
+      say(d.reply); show("margaret", (d.distressed ? "" : "Margaret: ") + d.reply);
+      $("status").textContent = "";
+      if (d.distressed) stop(); else { history.push({role: "margaret", text: d.reply}); $("talk").disabled = false; }
+    } catch (err) {
+      history.pop();
+      $("status").textContent = err.message + ". Please try again."; $("talk").disabled = false;
+    }
+  };
+  rec.start();
+};
+
+$("end").onclick = async () => {
+  if (!history.length) return $("status").textContent = "Talk to Margaret first.";
+  stop(); $("status").textContent = "Preparing feedback...";
+  try { show("coach", (await post("/feedback")).feedback); $("status").textContent = ""; }
+  catch (err) { $("status").textContent = err.message; $("end").disabled = false; }
+};
+</script>
+</body>
+</html>
